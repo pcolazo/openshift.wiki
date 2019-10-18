@@ -60,9 +60,7 @@ Loguearse en el primer maestro del cluster y ejecutar:
 >ocp@master1:~$for i in "<CSV_NODOS_CLUSTER>";do ssh-copy-id -i ~/.ssh/id_rsa ocp@$i ;done
 >```
 
-### Satellite y Repos
-
-En cada una de las VMs registrar en satellite.
+### Repos Base & EPEL
 
 En cada una de las VMs configurar el canal de EPEL.
 
@@ -81,11 +79,11 @@ Asegurarse que el archivo /etc/environment solo contiene las siguientes lineas.
 Verificar que no este ninguna de estas variables en /etc/bashrc, en caso afirmativo eliminarlas
 
 >```bash
-> HTTP_PROXY="http://vip-proxy-srv-ka.localdomain.ar:8080"
-> HTTPS_PROXY="http://vip-proxy-srv-ka.localdomain.ar:8080"
+> HTTP_PROXY="http://IP-PROXY-SERVER.localdomain.ar:PORT"
+> HTTPS_PROXY="http://IP-PROXY-SERVER.localdomain.ar:PORT"
 > NO_PROXY=".cluster.local,.svc,localhost,127.0.0.1,172.30.0.1,10.128.0.0/24,0.0.0.0,<ip_subred_cluster/mascara>,.localdomain.ar,<.wildcard_cluster>,<lista_ips_todos_nodos_cluster>,<lista_nombres_todos_miembros_cluster>"
-> http_proxy="http://vip-proxy-srv-ka.localdomain.ar:8080"
-> https_proxy="http://vip-proxy-srv-ka.localdomain.ar:8080"
+> http_proxy="IP-PROXY-SERVER.localdomain.ar:PORT"
+> https_proxy="IP-PROXY-SERVER.localdomain.ar:PORT"
 > no_proxy=".cluster.local,.svc,localhost,127.0.0.1,172.30.0.1,10.128.0.0/24,0.0.0.0,<ip_subred_cluster/mascara>,.localdomain.ar,<.wildcard_cluster>,<lista_ips_todos_nodos_cluster>,<lista_nombres_todos_miembros_cluster>"
 >```
 
@@ -165,7 +163,7 @@ En el resto de los host instalar la jre de openjdk.
    >ocp@master1:~$git checkout release-3.11
    >```
 
-En el host de ejecución de ansible descargar el archivo de inventario correspondiente a los datos de instalación del Cluster desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac). 
+En el host de ejecución de ansible descargar el archivo de inventario correspondiente a los datos de instalación del Cluster desde el [Repositorio](https://github.com/pcolazo/openshift/). 
 
 Copiar del branch nombre_cluster el archivo inventario/nombre_cluster-originpaas.yml en el host de ejecución de ansible carpeta de destino /home/ocp/openshift-ansible/inventory/nombre_cluster-originpaas.yml
 
@@ -189,16 +187,16 @@ Ejecutar deploy.yml.
 
 # Tareas de Post Instalación
 
-## Usuario cluster-admin
+## Usuario admin
 
-Agregar al usuario cluster-admin como administrador del cluster.
+Agregar al usuario admin como administrador del cluster.
 
 >```bash
 >oc login -u system:admin
->oc adm policy add-cluster-role-to-user cluster-admin cluster-admin
+>oc adm policy add-cluster-role-to-user cluster-admin admin
 >```
 
-Verificar el correcto acceso a la [Consola](https://okd.<nombre_cluster>-originpaas.meconar:8443/)
+Verificar el correcto acceso a la [Consola](https://okd.lab-openshif.localdomain.ar:8443/)
 
 ## Configuración del Balanceador de Carga
 
@@ -245,24 +243,6 @@ Configurar accesos de firewall. NFS, 80 y 443.
 >```
 
 
-## Sincronización de Grupos
-
-Descargar el archivo de configuración de sincronización de grupos desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac) carpeta post-install/group_ad_config.yml a /home/ocp/openshift-ansible/group_ad_config.yml.
-
->```bash
->oc adm groups sync --sync-config=/home/ocp/openshift-ansible/group_ad_config.yml --confirm
->```
-
-## Deshabilitar creación de proyectos
-
-Deshabilitar la posibilidad de crear proyectos en la plataforma a todos lo usuarios excepto administradores.
-[Referencia](https://docs.openshift.com/container-platform/3.11/admin_guide/managing_projects.html#disabling-self-provisioning)
-
->```bash
->oc patch clusterrolebinding.rbac self-provisioners -p '{"subjects": null}'
->oc patch clusterrolebinding.rbac self-provisioners -p '{"metadata": { "annotations": { "rbac.authorization.kubernetes.io/autoupdate": "false" } } }'
->```
-
 ## Post install Métricas
 
 Loguearse en la consola web de administración del cluster, navegar a:
@@ -273,7 +253,7 @@ Seleccionar la solapa "Pending" e ir creando los PVs que va pidiendo.
 
 **No crear todos juntos, crearlos a medida que los va pidiendo la instalación, es muy importante respetar el orden**.
 
-Para la creación de los PV descargar desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac/) los siguientes archivos de la carpeta post-install del branch correspondiente al cluster a la carpeta /home/ocp/openshift-ansible/pv_monitoring/.
+Para la creación de los PV descargar desde el [Repositorio](https://github.com/pcolazo/openshift) los siguientes archivos de la carpeta post-install a la carpeta /home/ocp/openshift-ansible/pv_monitoring/.
   - alertmanager_main_db0.yml
   - alertmanager_main_db1.yml
   - alertmanager_main_db2.yml
@@ -291,7 +271,7 @@ Crear los PV a través del siguiente comando:
 
 ### Instalación de Logging
 
-Para la creación del PV descargar desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac/) los siguientes archivos de la carpeta post-install del branch correspondiente al cluster a la carpeta /home/ocp/openshift-ansible/pv_logging/.
+Para la creación del PV descargar desde el [Repositorio](https://github.com/pcolazo/openshift) los siguientes archivos de la carpeta post-install a la carpeta /home/ocp/openshift-ansible/pv_logging/.
   - logging.yml
 
 Crear el PV a través del siguiente comando:
@@ -305,7 +285,3 @@ Instalar logging.
 ```bash
 ansible-playbook -i inventory/<nombre_cluster>.yml playbooks/openshift-logging/config.yml
 ```
-
-
-**CORREGIR EL DEPLOYMENT DE ANSIBLE SERVICE BROKER**
-CAMBIAR EL TAG DEL DEPLOYMENT asb DEL PROYECTO openshift-ansible-service-broker remplazando docker.io/ansibleplaybookbundle/origin-ansible-service-broker:v3.11.0 por docker.io/ansibleplaybookbundle/origin-ansible-service-broker:v3.11**
