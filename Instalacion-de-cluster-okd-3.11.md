@@ -9,24 +9,24 @@
 ## Asunciones
 
 - NOMBRE CLUSTER: lab
-- DNS WILDCARD: *.lab-originpaas.mecon.ar
+- DNS WILDCARD: *.lab-openshif.localdomain.ar
 - FQDN:
-  - MAESTROS: lab-origin-master[1:X].mecon.ar
-  - INFRA: lab-origin-infra[1:X].mecon.ar
-  - WORKERS: lab-origin-nodo[1:X].mecon.ar
-  - LOAD BALANCER: lab-origin-lb.mecon.ar
-  - SERVIDOR NFS: lab-origin-nfs.mecon.ar
-- HOST EJECUTOR DE ANSIBLE: lab-origin-master1.mecon.ar
+  - MAESTROS: lab-openshift-master[1:X].localdomain.ar
+  - INFRA: lab-openshift-infra[1:X].localdomain.ar
+  - WORKERS: lab-openshift-nodo[1:X].localdomain.ar
+  - LOAD BALANCER: lab-openshift-lb.localdomain.ar
+  - SERVIDOR NFS: lab-openshift-nfs.localdomain.ar
+- HOST EJECUTOR DE ANSIBLE: lab-openshift-master1.localdomain.ar
 
 ## Creación de las Máquinas Virtuales
 
-Para la creación de las maquinas virtuales se utiliza el template de ovirt **origin-template-cluster**, en el cual ya se han configurado e instalado los pasos de [Requerimientos del sistema](# Requerimientos del sistema).
+Para la creación de las maquinas virtuales se utiliza **Centos7.X**, en la cual ya se han configurado e instalado los pasos de [Requerimientos del sistema](# Requerimientos del sistema).
 
-1. Crear las VMs lab-origin-master[1:X].mecon.ar
-1. Crear las VMs lab-origin-infra[1:X].mecon.ar 
-1. Crear las VMs lab-origin-nodo[1:X].mecon.ar
-1. Crear la VM lab-origin-lb.mecon.ar
-1. **[Opcionalmente]** Crear la VM lab-origin-nfs.mecon.ar. **Si el servidor NFS estará alojado en una VM independiente**.
+1. Crear las VMs lab-openshift-master[1:X].localdomain.ar
+1. Crear las VMs lab-openshift-infra[1:X].localdomain.ar 
+1. Crear las VMs lab-openshift-nodo[1:X].localdomain.ar
+1. Crear la VM lab-openshift-lb.localdomain.ar
+1. **[Opcionalmente]** Crear la VM lab-openshift-nfs.localdomain.ar. **Si el servidor NFS estará alojado en una VM independiente**.
 
 ## Configuración inicial de las Máquinas Virtuales
 
@@ -45,7 +45,7 @@ En cada una de las VMs creadas en la sección anterior, configurar el hostname e
 Verificar a tráves del comando que la salida sea el nombre completo registrado en DNS:
 >```bash
 >user@server:~$hostname
->lab-origin-master1.mecon.ar
+>lab-openshift-master1.localdomain.ar
 >user@server:~$
 >```
 
@@ -81,12 +81,12 @@ Asegurarse que el archivo /etc/environment solo contiene las siguientes lineas.
 Verificar que no este ninguna de estas variables en /etc/bashrc, en caso afirmativo eliminarlas
 
 >```bash
-> HTTP_PROXY="http://vip-proxy-srv-ka.mecon.ar:8080"
-> HTTPS_PROXY="http://vip-proxy-srv-ka.mecon.ar:8080"
-> NO_PROXY=".cluster.local,.svc,localhost,127.0.0.1,172.30.0.1,10.128.0.0/24,0.0.0.0,<ip_subred_cluster/mascara>,.mecon.ar,<.wildcard_cluster>,<lista_ips_todos_nodos_cluster>,<lista_nombres_todos_miembros_cluster>"
-> http_proxy="http://vip-proxy-srv-ka.mecon.ar:8080"
-> https_proxy="http://vip-proxy-srv-ka.mecon.ar:8080"
-> no_proxy=".cluster.local,.svc,localhost,127.0.0.1,172.30.0.1,10.128.0.0/24,0.0.0.0,<ip_subred_cluster/mascara>,.mecon.ar,<.wildcard_cluster>,<lista_ips_todos_nodos_cluster>,<lista_nombres_todos_miembros_cluster>"
+> HTTP_PROXY="http://vip-proxy-srv-ka.localdomain.ar:8080"
+> HTTPS_PROXY="http://vip-proxy-srv-ka.localdomain.ar:8080"
+> NO_PROXY=".cluster.local,.svc,localhost,127.0.0.1,172.30.0.1,10.128.0.0/24,0.0.0.0,<ip_subred_cluster/mascara>,.localdomain.ar,<.wildcard_cluster>,<lista_ips_todos_nodos_cluster>,<lista_nombres_todos_miembros_cluster>"
+> http_proxy="http://vip-proxy-srv-ka.localdomain.ar:8080"
+> https_proxy="http://vip-proxy-srv-ka.localdomain.ar:8080"
+> no_proxy=".cluster.local,.svc,localhost,127.0.0.1,172.30.0.1,10.128.0.0/24,0.0.0.0,<ip_subred_cluster/mascara>,.localdomain.ar,<.wildcard_cluster>,<lista_ips_todos_nodos_cluster>,<lista_nombres_todos_miembros_cluster>"
 >```
 
 ### Instalación de Docker
@@ -144,7 +144,7 @@ Verificar que las siguientes lineas se encuentran en el archivo /etc/sysconfig/d
 En el host que se utilizará para ejecutar la receta de instalación se debe instalar ansible y sus dependencias.
 
    >```bash
-   >   root@master1-okd-laboratorio.mecon.ar:~$yum -y --enablerepo=epel install ansible pyOpenSSL python-passlib.noarch java-1.8.0-openjdk-headless
+   >   root@master1-okd-laboratorio.localdomain.ar:~$yum -y --enablerepo=epel install ansible pyOpenSSL python-passlib.noarch java-1.8.0-openjdk-headless
    >```
 
 En el resto de los host instalar la jre de openjdk.
@@ -165,7 +165,7 @@ En el resto de los host instalar la jre de openjdk.
    >ocp@master1:~$git checkout release-3.11
    >```
 
-En el host de ejecución de ansible descargar el archivo de inventario correspondiente a los datos de instalación del Cluster desde el [Repositorio](https://dgsiaf-gitlab.mecon.ar/tecnologia/okd-iac). 
+En el host de ejecución de ansible descargar el archivo de inventario correspondiente a los datos de instalación del Cluster desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac). 
 
 Copiar del branch nombre_cluster el archivo inventario/nombre_cluster-originpaas.yml en el host de ejecución de ansible carpeta de destino /home/ocp/openshift-ansible/inventory/nombre_cluster-originpaas.yml
 
@@ -186,7 +186,6 @@ Ejecutar deploy.yml.
   >root@master1:~$cd /home/ocp/openshift-ansible
   >root@master1:~$ansible-playbook -i inventory/<nombre_cluster>.yml playbooks/deploy.yml -e openshift_logging_install_logging=false
   >```
-
 
 # Tareas de Post Instalación
 
@@ -248,7 +247,7 @@ Configurar accesos de firewall. NFS, 80 y 443.
 
 ## Sincronización de Grupos
 
-Descargar el archivo de configuración de sincronización de grupos desde el [Repositorio](https://dgsiaf-gitlab.mecon.ar/tecnologia/okd-iac) carpeta post-install/group_ad_config.yml a /home/ocp/openshift-ansible/group_ad_config.yml.
+Descargar el archivo de configuración de sincronización de grupos desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac) carpeta post-install/group_ad_config.yml a /home/ocp/openshift-ansible/group_ad_config.yml.
 
 >```bash
 >oc adm groups sync --sync-config=/home/ocp/openshift-ansible/group_ad_config.yml --confirm
@@ -274,7 +273,7 @@ Seleccionar la solapa "Pending" e ir creando los PVs que va pidiendo.
 
 **No crear todos juntos, crearlos a medida que los va pidiendo la instalación, es muy importante respetar el orden**.
 
-Para la creación de los PV descargar desde el [Repositorio](https://dgsiaf-gitlab.mecon.ar/tecnologia/okd-iac/) los siguientes archivos de la carpeta post-install del branch correspondiente al cluster a la carpeta /home/ocp/openshift-ansible/pv_monitoring/.
+Para la creación de los PV descargar desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac/) los siguientes archivos de la carpeta post-install del branch correspondiente al cluster a la carpeta /home/ocp/openshift-ansible/pv_monitoring/.
   - alertmanager_main_db0.yml
   - alertmanager_main_db1.yml
   - alertmanager_main_db2.yml
@@ -292,7 +291,7 @@ Crear los PV a través del siguiente comando:
 
 ### Instalación de Logging
 
-Para la creación del PV descargar desde el [Repositorio](https://dgsiaf-gitlab.mecon.ar/tecnologia/okd-iac/) los siguientes archivos de la carpeta post-install del branch correspondiente al cluster a la carpeta /home/ocp/openshift-ansible/pv_logging/.
+Para la creación del PV descargar desde el [Repositorio](https://dgsiaf-gitlab.localdomain.ar/tecnologia/okd-iac/) los siguientes archivos de la carpeta post-install del branch correspondiente al cluster a la carpeta /home/ocp/openshift-ansible/pv_logging/.
   - logging.yml
 
 Crear el PV a través del siguiente comando:
